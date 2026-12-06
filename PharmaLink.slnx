@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PharmaLink.API/PharmaLink.API.csproj" />
+    <Project Path="src/PharmaLink.Application/PharmaLink.Application.csproj" />
+    <Project Path="src/PharmaLink.Domain/PharmaLink.Domain.csproj" />
+    <Project Path="src/PharmaLink.Infrastructure/PharmaLink.Infrastructure.csproj" />
+  </Folder>
+</Solution>
