@@ -1,0 +1,5 @@
+{
+    "dataworkspace.excludedProjects": [
+        "PharmaLink/PharmaLink.sqlproj"
+    ]
+}
