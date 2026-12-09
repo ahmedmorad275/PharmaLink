@@ -5,6 +5,7 @@ namespace PharmaLink.Domain.Entities;
 
 public class User : BaseEntity
 {
+    public string FullName { get; set; } = default!;
     public string UserName { get; set; } = default!;
     public string PasswordHash { get; set; } = default!;
     public UserRole Role { get; set; }

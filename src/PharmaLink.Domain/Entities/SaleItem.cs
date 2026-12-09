@@ -1,4 +1,3 @@
-using System;
 using PharmaLink.Domain.Entities.Common;
 
 namespace PharmaLink.Domain.Entities;
