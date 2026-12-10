@@ -1,8 +1,7 @@
-using System;
 using Microsoft.EntityFrameworkCore;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Domain.Entities;
-using PharmaLink.Infrastructure.Data;
+using PharmaLink.Infrastructure.Persistence;
 
 namespace PharmaLink.Infrastructure.Repositories;
 

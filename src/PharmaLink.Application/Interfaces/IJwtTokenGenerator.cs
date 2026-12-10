@@ -5,5 +5,5 @@ namespace PharmaLink.Application.Interfaces;
 
 public interface IJwtTokenGenerator
 {
-    string GenerateToken(User user);
+    (string token, DateTime expiry) GenerateToken(User user);
 }

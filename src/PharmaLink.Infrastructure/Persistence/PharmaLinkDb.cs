@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PharmaLink.Domain.Entities;
 
-namespace PharmaLink.Infrastructure.Data;
+namespace PharmaLink.Infrastructure.Persistence;
 
 public class PharmaLinkDb : DbContext
 {
