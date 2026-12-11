@@ -6,15 +6,15 @@ namespace PharmaLink.Infrastructure;
 
 public class UnitOfWork : IUnitOfWork
 {
-    private readonly PharmaLinkDb _db;
+  private readonly PharmaLinkDb _db;
 
-    public UnitOfWork(PharmaLinkDb db)
-    {
-        _db = db;
-    }
+  public UnitOfWork(PharmaLinkDb db)
+  {
+    _db = db;
+  }
 
-    public async Task<int> SaveChangesAsync()
-    {
-        return await _db.SaveChangesAsync();
-    }
+  public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+  {
+    return await _db.SaveChangesAsync(ct);
+  }
 }
