@@ -1,9 +1,13 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using PharmaLink.API.Exceptions;
 using PharmaLink.Application;
+using PharmaLink.Application.Interfaces;
 using PharmaLink.Infrastructure;
+using PharmaLink.Infrastructure.Data;
+using PharmaLink.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +48,11 @@ if (app.Environment.IsDevelopment())
 {
   app.MapOpenApi();
 }
+
+await using var scope = app.Services.CreateAsyncScope();
+var dbContext = scope.ServiceProvider.GetRequiredService<PharmaLinkDb>();
+var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+await DatabaseSeeder.SeedAsync(dbContext, passwordHasher);
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
