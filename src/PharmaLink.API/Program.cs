@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using PharmaLink.API.Exceptions;
 using PharmaLink.Application;
 using PharmaLink.Infrastructure;
 
@@ -14,6 +15,9 @@ var key = Encoding.UTF8.GetBytes(jwt["Secret"]!);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddAuthentication(o =>
 {
@@ -41,6 +45,7 @@ if (app.Environment.IsDevelopment())
   app.MapOpenApi();
 }
 
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

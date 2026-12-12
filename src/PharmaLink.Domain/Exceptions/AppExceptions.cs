@@ -2,8 +2,8 @@ namespace PharmaLink.Domain.Exceptions;
 
 public abstract class AppExceptions : Exception
 {
-    public int StatusCode { get; set; }
-    public string Error { get; set; } = string.Empty;
+    public int StatusCode { get; }
+    public string Error { get; } = string.Empty;
 
     public AppExceptions(int statusCode, string error, string msg) : base(msg)
     {
@@ -44,5 +44,14 @@ public class BadRequestException : AppExceptions
 {
     public BadRequestException(string msg) : base(400, "BAD REQUEST", msg)
     {
+    }
+}
+
+public class ValidationException : AppExceptions
+{
+    public IDictionary<string, string[]> Errors { get; }
+    public ValidationException(IDictionary<string, string[]> errors) : base(400, "VALIDATION EXCEPTION", "One or more validation errors occurred.")
+    {
+        Errors = errors;
     }
 }
