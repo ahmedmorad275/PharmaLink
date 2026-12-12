@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:5199
+
+###Auth Controller
+###Login EndPoint
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "UserName" : "ahmedmorad27",
+    "Password" : "Mora@01094235897"
+}
+
+###Register EndPoint
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+    "fullName" : "Ahmed Morad",
+    "userName" : "ahmedmorad27",
+    "password" : "Mora@01094235897"
+}

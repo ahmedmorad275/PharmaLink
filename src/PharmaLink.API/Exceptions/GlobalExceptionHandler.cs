@@ -20,7 +20,7 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         var (status, title, message) = exception switch
         {
-            AppExceptions ex => (ex.StatusCode, ex.Error, ex.Message),
+            AppExceptions ex => (ex.StatusCode, ex.Title, ex.Message),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.")
         };
 
@@ -48,7 +48,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             ProblemDetails = problemDetails
         };
 
-        if (exception is ValidationException validationException)
+        if (exception is AppValidationException validationException)
         {
             context.ProblemDetails.Extensions["errors"] = validationException.Errors;
         }
