@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PharmaLink.Domain.Entities;
+using PharmaLink.Infrastructure.Persistence.Configurations;
 
 namespace PharmaLink.Infrastructure.Persistence;
 
@@ -20,10 +21,6 @@ public class PharmaLinkDb : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<Drug>().Property(d => d.Price).HasPrecision(18, 2);
-        modelBuilder.Entity<Sale>().Property(s => s.Total).HasPrecision(18, 2);
-        modelBuilder.Entity<Batch>().Property(i => i.RowVersion).IsRowVersion();
-        modelBuilder.Entity<SaleItem>().Property(s => s.UnitPrice).HasPrecision(18, 2);
-        modelBuilder.Entity<SaleItem>().Property(s => s.TotalPrice).HasPrecision(18, 2);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(UserCofiguration).Assembly);
     }
 }

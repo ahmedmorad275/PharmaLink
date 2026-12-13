@@ -11,4 +11,6 @@ public class User : BaseEntity
     public UserRole Role { get; set; }
     public Guid? BranchId { get; set; }
     public bool IsActive { get; set; }
+
+    public Branch Branch { get; set; } = null!;
 }

@@ -13,4 +13,7 @@ public class Order : BaseEntity
 
     public string? PrescriptionPath { get; set; }
     public string? RejectionReason { get; set; }
+
+    public User Customer { get; set; } = null!;
+    public Branch Branch { get; set; } = null!;
 }

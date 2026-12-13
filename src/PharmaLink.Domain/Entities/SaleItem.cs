@@ -9,4 +9,7 @@ public class SaleItem : BaseEntity
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal TotalPrice { get; set; }
+
+    public Sale Sale { get; set; } = null!;
+    public Batch Batch { get; set; } = null!;
 }
