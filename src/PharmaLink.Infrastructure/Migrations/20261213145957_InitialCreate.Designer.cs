@@ -12,7 +12,7 @@ using PharmaLink.Infrastructure.Persistence;
 namespace PharmaLink.Infrastructure.Migrations
 {
     [DbContext(typeof(PharmaLinkDb))]
-    [Migration("20261209101357_InitialCreate")]
+    [Migration("20261213145957_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -31,8 +31,10 @@ namespace PharmaLink.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("BatchNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("BatchNumber")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<Guid>("BranchId")
                         .HasColumnType("uniqueidentifier");
@@ -58,6 +60,9 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.HasIndex("DrugId");
 
+                    b.HasIndex("BatchNumber", "DrugId", "BranchId")
+                        .IsUnique();
+
                     b.ToTable("Batches");
                 });
 
@@ -76,9 +81,13 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Branches");
                 });
@@ -95,7 +104,7 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.Property<string>("GenericName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -112,9 +121,15 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.Property<string>("TradeName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GenericName");
+
+                    b.HasIndex("TradeName")
+                        .IsUnique();
 
                     b.ToTable("Drugs");
                 });
@@ -143,12 +158,15 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.Property<DateTime>("ReservedUntil")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("BranchId");
+
+                    b.HasIndex("CustomerId");
 
                     b.ToTable("Orders");
                 });
@@ -210,6 +228,8 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BatchId");
+
                     b.HasIndex("SaleId");
 
                     b.ToTable("SaleItems");
@@ -224,6 +244,10 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.Property<Guid?>("BranchId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -231,14 +255,21 @@ namespace PharmaLink.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserName")
+                    b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });
@@ -264,11 +295,21 @@ namespace PharmaLink.Infrastructure.Migrations
 
             modelBuilder.Entity("PharmaLink.Domain.Entities.Order", b =>
                 {
-                    b.HasOne("PharmaLink.Domain.Entities.Branch", null)
+                    b.HasOne("PharmaLink.Domain.Entities.Branch", "Branch")
                         .WithMany("Orders")
                         .HasForeignKey("BranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("PharmaLink.Domain.Entities.User", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("PharmaLink.Domain.Entities.Sale", b =>
@@ -276,13 +317,13 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.HasOne("PharmaLink.Domain.Entities.Branch", "Branch")
                         .WithMany()
                         .HasForeignKey("BranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PharmaLink.Domain.Entities.User", "Pharmacist")
                         .WithMany()
                         .HasForeignKey("PharmacistId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Branch");
@@ -292,11 +333,30 @@ namespace PharmaLink.Infrastructure.Migrations
 
             modelBuilder.Entity("PharmaLink.Domain.Entities.SaleItem", b =>
                 {
-                    b.HasOne("PharmaLink.Domain.Entities.Sale", null)
+                    b.HasOne("PharmaLink.Domain.Entities.Batch", "Batch")
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PharmaLink.Domain.Entities.Sale", "Sale")
                         .WithMany("Items")
                         .HasForeignKey("SaleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("Sale");
+                });
+
+            modelBuilder.Entity("PharmaLink.Domain.Entities.User", b =>
+                {
+                    b.HasOne("PharmaLink.Domain.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId");
+
+                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("PharmaLink.Domain.Entities.Branch", b =>

@@ -5,7 +5,7 @@ namespace PharmaLink.Domain.Entities;
 
 public class Batch : BaseEntity
 {
-    public int BatchNumber { get; set; }
+    public string BatchNumber { get; set; } = default!;
     public DateOnly ExpiryDate { get; set; }
     public int Quantity { get; set; }
     public byte[] RowVersion { get; set; } = [];

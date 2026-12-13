@@ -12,7 +12,7 @@ public class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
 
         builder.Property(s => s.TotalPrice).HasPrecision(18, 2);
 
-        builder.HasOne(s => s.Sale).WithMany().HasForeignKey(s => s.SaleId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(s => s.Sale).WithMany(o => o.Items).HasForeignKey(s => s.SaleId).OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(s => s.Batch).WithMany().HasForeignKey(s => s.BatchId).OnDelete(DeleteBehavior.Restrict);
     }
