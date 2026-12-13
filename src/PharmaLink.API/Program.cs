@@ -52,7 +52,7 @@ if (app.Environment.IsDevelopment())
 await using var scope = app.Services.CreateAsyncScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<PharmaLinkDb>();
 var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-await DatabaseSeeder.SeedAsync(dbContext, passwordHasher);
+await DatabaseSeeder.SeedAsync(dbContext, passwordHasher, builder.Configuration);
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
