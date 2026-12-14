@@ -8,6 +8,7 @@ using PharmaLink.Application.Interfaces;
 using PharmaLink.Infrastructure;
 using PharmaLink.Infrastructure.Data;
 using PharmaLink.Infrastructure.Persistence;
+using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,7 @@ var key = Encoding.UTF8.GetBytes(jwt["Secret"]!);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddFluentValidationAutoValidation();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

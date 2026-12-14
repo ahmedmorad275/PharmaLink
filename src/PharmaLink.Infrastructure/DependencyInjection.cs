@@ -18,6 +18,7 @@ public static class DependencyInjection
 
     services.AddScoped<IUnitOfWork, UnitOfWork>();
     services.AddScoped<IUserRepository, UserRepository>();
+    services.AddScoped<IDrugRepository, DrugRepository>();
     services.AddSingleton<IPasswordHasher, PasswordHasher>();
     services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
     return services;
