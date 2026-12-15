@@ -13,5 +13,5 @@ public interface IDrugRepository
     Task<List<Drug>> GetAllDrugsAsync();
     Task<List<Drug>> GetNonPrescriptionDrugsAsync();
     Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName);
-    Task<bool> CheckNameExistAsync(string name);
+    Task<bool> CheckNameExistAsync(string name, Guid? id);
 }

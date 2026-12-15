@@ -18,7 +18,7 @@ public class DrugService : IDrugService
 
   public async Task<DrugResponseDto> AddDrugAsync(AddDrugDto dto, CancellationToken ct = default)
   {
-    if (await _drugRepository.CheckNameExistAsync(dto.Name))
+    if (await _drugRepository.CheckNameExistAsync(dto.Name, null))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
 
     var drug = new Drug()
@@ -80,7 +80,7 @@ public class DrugService : IDrugService
   {
     var drug = await _drugRepository.GetDrugByIdAsync(id) ?? throw new NotFoundException("Drug not found.");
 
-    if (await _drugRepository.CheckNameExistAsync(dto.Name))
+    if (await _drugRepository.CheckNameExistAsync(dto.Name, id))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
 
     drug.CompanyName = dto.CompanyName;

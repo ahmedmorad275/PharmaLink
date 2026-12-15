@@ -56,8 +56,8 @@ public class DrugRepository : IDrugRepository
     _db.Drugs.Update(drug);
   }
 
-  public async Task<bool> CheckNameExistAsync(string name)
+  public async Task<bool> CheckNameExistAsync(string name, Guid? id)
   {
-    return await _db.Drugs.AnyAsync(d => d.TradeName.ToLower() == name.ToLower());
+    return await _db.Drugs.AnyAsync(d => d.TradeName.ToLower() == name.ToLower() && id == null || d.Id != id);
   }
 }
