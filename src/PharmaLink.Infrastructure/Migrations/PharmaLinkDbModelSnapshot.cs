@@ -126,7 +126,8 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.HasIndex("GenericName");
 
                     b.HasIndex("TradeName")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Drugs");
                 });
@@ -245,8 +246,9 @@ namespace PharmaLink.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                    b.Property<string>("IsActive")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(1)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

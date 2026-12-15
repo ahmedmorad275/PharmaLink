@@ -7,16 +7,16 @@ namespace PharmaLink.Infrastructure.Persistence.Configurations;
 
 public class DrugConfiguration : IEntityTypeConfiguration<Drug>
 {
-    public void Configure(EntityTypeBuilder<Drug> builder)
-    {
-        builder.HasIndex(d => d.TradeName).IsUnique();
+  public void Configure(EntityTypeBuilder<Drug> builder)
+  {
+    builder.HasIndex(d => d.TradeName).IsUnique().HasFilter("[IsDeleted] = 0");
 
-        builder.HasIndex(d => d.GenericName);
+    builder.HasIndex(d => d.GenericName);
 
-        builder.HasQueryFilter(d => !d.IsDeleted);
+    builder.HasQueryFilter(d => !d.IsDeleted);
 
-        builder.Property(d => d.Price).HasPrecision(18, 2);
+    builder.Property(d => d.Price).HasPrecision(18, 2);
 
-        builder.Property(d => d.TradeName).HasMaxLength(250);
-    }
+    builder.Property(d => d.TradeName).HasMaxLength(250);
+  }
 }

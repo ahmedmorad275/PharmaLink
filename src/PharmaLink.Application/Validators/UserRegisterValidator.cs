@@ -6,17 +6,17 @@ namespace PharmaLink.Application.Validators;
 
 public class UserRegisterValidator : AbstractValidator<RegisterDto>
 {
-    public UserRegisterValidator()
-    {
-        RuleFor(x => x.UserName)
-            .NotEmpty().WithMessage("Username is required.")
-            .MaximumLength(250).WithMessage("Username is too long.");
+  public UserRegisterValidator()
+  {
+    RuleFor(x => x.UserName)
+        .NotEmpty().WithMessage("Username is required.")
+        .MaximumLength(50).WithMessage("Username is too long.");
 
-        RuleFor(x => x.Password)
-            .NotEmpty()
-            .MinimumLength(8).WithMessage("Password must be at least 8 characters.");
+    RuleFor(x => x.Password)
+        .NotEmpty()
+        .MinimumLength(8).WithMessage("Password must be at least 8 characters.");
 
-        RuleFor(x => x.FullName).NotEmpty()
-            .MinimumLength(3).WithMessage("Name is too short.");
-    }
+    RuleFor(x => x.FullName).NotEmpty()
+        .MinimumLength(3).WithMessage("Name is too short.");
+  }
 }

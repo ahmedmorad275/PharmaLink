@@ -6,8 +6,8 @@ POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-    "UserName" : "",
-    "Password" : "123456"
+    "UserName" : "admin",
+    "Password" : "12345678"
 }
 
 ###Register EndPoint
@@ -16,8 +16,8 @@ Content-Type: application/json
 
 {
     "fullName" : "Ahmed Morad",
-    "userName" : "",
-    "password" : "1234567"
+    "userName" : "ahmed",
+    "password" : "12345678"
 }
 
 ###Add Drug
@@ -25,10 +25,12 @@ POST {{baseUrl}}/api/drugs/
 Content-Type: application/json
 
 {
-    "name": "Panadol Advance 48Tabs",
-    "GenericName" : "Paracetamol",
-    "CompanyName" : "Elnasr",
-    "Price" :92 
+    "name": "Augmentin 1GM 14Tab",
+    "genericName" : "Amoxicillin + Clavulanic Acid",
+    "companyName" : "Smithkline Beecham",
+    "price" :210,
+    "reorderLevel" : 10,
+    "requirePrescription" : true
     }
 
 ###Get All Drug
