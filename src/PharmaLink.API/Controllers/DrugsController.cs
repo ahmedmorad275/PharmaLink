@@ -27,11 +27,11 @@ namespace PharmaLink.API.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add(AddDrugDto dto)
         {
-            await drugService.AddDrugAsync(dto);
-            return Created();
+            var created = await drugService.AddDrugAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
-        [HttpPatch("{id}")]
+        [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(Guid id, UpdateDrugDto dto)
         {
@@ -47,7 +47,7 @@ namespace PharmaLink.API.Controllers
             return NoContent();
         }
 
-        [HttpGet("n")]
+        [HttpGet("search")]
         public async Task<ActionResult<List<DrugResponseDto>>> GetByName([FromQuery] string name)
         {
             return await drugService.GetDrugByNameAsync(name);

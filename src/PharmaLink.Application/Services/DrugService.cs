@@ -16,10 +16,11 @@ public class DrugService : IDrugService
     _uow = uow;
   }
 
-  public async Task AddDrugAsync(AddDrugDto dto, CancellationToken ct = default)
+  public async Task<DrugResponseDto> AddDrugAsync(AddDrugDto dto, CancellationToken ct = default)
   {
-    var existDrug = await _drugRepository.GetDrugByNameAsync(dto.Name);
-    if (existDrug is not null) throw new ConflictException($"Drug with name: {dto.Name} already exist.");
+    if (await _drugRepository.CheckNameExistAsync(dto.Name))
+      throw new ConflictException($"Drug with name: {dto.Name} already exist.");
+
     var drug = new Drug()
     {
       CompanyName = dto.CompanyName,
@@ -32,6 +33,7 @@ public class DrugService : IDrugService
     };
     await _drugRepository.AddDrugAsync(drug);
     await _uow.SaveChangesAsync(ct);
+    return ToDrugResponse(drug);
   }
 
   public async Task DeleteDrugAsync(Guid id, CancellationToken ct = default)
@@ -77,12 +79,17 @@ public class DrugService : IDrugService
   public async Task UpdateDrugAsync(Guid id, UpdateDrugDto dto, CancellationToken ct = default)
   {
     var drug = await _drugRepository.GetDrugByIdAsync(id) ?? throw new NotFoundException("Drug not found.");
+
+    if (await _drugRepository.CheckNameExistAsync(dto.Name))
+      throw new ConflictException($"Drug with name: {dto.Name} already exist.");
+
     drug.CompanyName = dto.CompanyName;
     drug.GenericName = dto.GenericName;
     drug.Price = dto.Price;
     drug.TradeName = dto.Name;
     drug.ReorderLevel = dto.ReorderLevel;
     drug.RequiresPrescription = dto.RequirePrescription;
+
     _drugRepository.UpdateDrug(drug);
     await _uow.SaveChangesAsync(ct);
   }

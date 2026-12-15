@@ -38,12 +38,12 @@ public class DrugRepository : IDrugRepository
 
   public async Task<List<Drug>> GetDrugByNameAsync(string name)
   {
-    return await _db.Drugs.Where(d => d.TradeName.ToLower().Contains(name.ToLower())).ToListAsync();
+    return await _db.Drugs.Where(d => d.TradeName.ToLower().StartsWith(name.ToLower())).ToListAsync();
   }
 
   public async Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName)
   {
-    return await _db.Drugs.AsNoTracking().Where(d => d.GenericName.ToLower().Contains(genericName.ToLower())).ToListAsync();
+    return await _db.Drugs.AsNoTracking().Where(d => d.GenericName.ToLower().StartsWith(genericName.ToLower())).ToListAsync();
   }
 
   public async Task<List<Drug>> GetNonPrescriptionDrugsAsync()
@@ -54,5 +54,10 @@ public class DrugRepository : IDrugRepository
   public void UpdateDrug(Drug drug)
   {
     _db.Drugs.Update(drug);
+  }
+
+  public async Task<bool> CheckNameExistAsync(string name)
+  {
+    return await _db.Drugs.AnyAsync(d => d.TradeName.ToLower() == name.ToLower());
   }
 }

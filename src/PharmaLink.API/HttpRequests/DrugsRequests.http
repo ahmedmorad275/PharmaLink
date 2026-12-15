@@ -1,23 +1,23 @@
 @BaseUrl = http://localhost:5199/api/drugs
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjYwZTJhZC00ODY5LTRjNWQtNDI0ZS0wOGRmNWFhZTZlYWUiLCJuYW1lIjoiYWhtZWQiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsIkZ1bGxOYW1lIjoiQWhtZWQgTW9yYWQiLCJCcmFuY2hJZCI6IiIsImV4cCI6MTc5NzM0MTgzNCwiaXNzIjoiTXlBcHAiLCJhdWQiOiJNeUFwcFVzZXJzIn0.IjxHRDY4mJKnQnFdE8K2CdrQ44d9ZxDGreQ0b6x60mQ
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MzBkMjExMy01Y2I3LTRkY2EtNGYxMC0wOGRmNWE4Y2ZlM2QiLCJuYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsIkZ1bGxOYW1lIjoiU3lzdGVtIEFkbWluaXN0cmF0b3IiLCJCcmFuY2hJZCI6IiIsImV4cCI6MTc5NzM0NjU2MywiaXNzIjoiTXlBcHAiLCJhdWQiOiJNeUFwcFVzZXJzIn0.RuH9NxPxjzNtTJ8PdVoHvFIWmlVh9e9HPNWYzNQYYSQ
 
 
 # Add New Drug
-POST  {{BaseUrl}}
+POST {{BaseUrl}}
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "name" : "Alphintern 30Tabs",
-    "genericName" : "Chymotrypsin + Trypsin",
-    "companyName" : "Amoun",
-    "price" : 87,
-    "reorderLevel" : 10,
+    "name" : "Panadol Extra 48 Tabs",
+    "genericName" : "Caffeine + Paracetamol",
+    "companyName" : "Glaxo Smithkline",
+    "price" : 108,
+    "reorderLevel" : 15,
     "requirePrescription" : false 
 }
 
 ### Get Drug By Id
-GET {{BaseUrl}}/REPLACE_WITH_ID
+GET {{BaseUrl}}/0cdfdec2-7b5c-46af-cbd8-08df5a8d5617
 Accept: application/json
 Authorization: Bearer {{token}}
 
@@ -29,18 +29,17 @@ Authorization: Bearer {{token}}
 
 
 ### Update Drug By Id
-PATCH {{BaseUrl}}/REPLACE_WITH_ID
+PUT {{BaseUrl}}/REPLACE_WITH_ID
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
-
 {
-    "name" : "",
-    "genericName" : "",
-    "companyName" : "",
-    "price" : ,
-    "reorderLevel" : ,
-    "requirePrescription" : 
+    "name" : "Panadol Extra 48Tabs",
+    "genericName" : "Caffeine + Paracetamol",
+    "companyName" : "Glaxo Smithkline",
+    "price" : 108,
+    "reorderLevel" : 15,
+    "requirePrescription" : false 
 }
 
 ### Delete Drug By Id
@@ -50,7 +49,7 @@ Authorization: Bearer {{token}}
 
 
 ### Get Drug By Name
-GET {{BaseUrl}}/n?name=REPLACE_WITH_NAME
+GET {{BaseUrl}}/search?name=REPLACE_WITH_NAME
 Accept: application/json
 Authorization: Bearer {{token}}
 

@@ -1,16 +1,15 @@
 @baseUrl = http://localhost:5199
 
-###Auth Controller
-###Login EndPoint
+### Login
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-    "UserName" : "admin",
-    "Password" : "12345678"
+    "userName" : "admin",
+    "password" : "12345678"
 }
 
-###Register EndPoint
+### Register
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 

@@ -18,5 +18,7 @@ public class AddDrugValidator : AbstractValidator<AddDrugDto>
         .MaximumLength(250).WithMessage("Generic name is too long.");
 
         RuleFor(d => d.Price).GreaterThan(0).WithMessage("Drug price must be positive.");
+
+        RuleFor(d => d.ReorderLevel).GreaterThanOrEqualTo(0).WithMessage("Reorder level can't be negative.");
     }
 }
