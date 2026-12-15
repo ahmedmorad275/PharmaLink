@@ -26,6 +26,8 @@ public class DrugService : IDrugService
       GenericName = dto.GenericName,
       Price = dto.Price,
       TradeName = dto.Name,
+      ReorderLevel = dto.ReorderLevel,
+      RequiresPrescription = dto.RequirePrescription,
       IsDeleted = false
     };
     await _drugRepository.AddDrugAsync(drug);
@@ -53,11 +55,11 @@ public class DrugService : IDrugService
     return ToDrugResponse(drug);
   }
 
-  public async Task<DrugResponseDto> GetDrugByNameAsync(string name, CancellationToken ct = default)
+  public async Task<List<DrugResponseDto>> GetDrugByNameAsync(string name, CancellationToken ct = default)
   {
-    var drug = await _drugRepository.GetDrugByNameAsync(name) ?? throw new NotFoundException("Drug not found.");
+    var drugs = await _drugRepository.GetDrugByNameAsync(name);
 
-    return ToDrugResponse(drug);
+    return drugs.Select(ToDrugResponse).ToList();
   }
 
   public async Task<List<DrugResponseDto>> GetDrugsByGenericNameAsync(string genericName, CancellationToken ct = default)

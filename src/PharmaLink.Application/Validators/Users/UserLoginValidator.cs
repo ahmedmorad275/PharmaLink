@@ -1,7 +1,7 @@
 using FluentValidation;
 using PharmaLink.Application.DTOs.Auth;
 
-namespace PharmaLink.Application.Validators;
+namespace PharmaLink.Application.Validators.Users;
 
 public class UserLoginValidator : AbstractValidator<LoginDto>
 {

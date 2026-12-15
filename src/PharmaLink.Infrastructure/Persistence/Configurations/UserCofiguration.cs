@@ -13,8 +13,6 @@ public class UserCofiguration : IEntityTypeConfiguration<User>
 
     builder.Property(u => u.Role).HasConversion<string>();
 
-    builder.Property(u => u.IsActive).HasConversion<string>();
-
     builder.HasOne(u => u.Branch)
         .WithMany()
         .HasForeignKey(u => u.BranchId);

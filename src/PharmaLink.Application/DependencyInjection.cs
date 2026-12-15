@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Application.Services;
 using FluentValidation;
-using PharmaLink.Application.Validators;
+using PharmaLink.Application.Validators.Users;
 namespace PharmaLink.Application;
 
 public static class DependencyInjection

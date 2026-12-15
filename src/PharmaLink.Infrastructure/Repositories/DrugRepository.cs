@@ -1,4 +1,3 @@
-using System;
 using Microsoft.EntityFrameworkCore;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Domain.Entities;
@@ -34,17 +33,17 @@ public class DrugRepository : IDrugRepository
 
   public async Task<Drug?> GetDrugByIdAsync(Guid id)
   {
-    return await _db.Drugs.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
+    return await _db.Drugs.FirstOrDefaultAsync(d => d.Id == id);
   }
 
-  public async Task<Drug?> GetDrugByNameAsync(string name)
+  public async Task<List<Drug>> GetDrugByNameAsync(string name)
   {
-    return await _db.Drugs.AsNoTracking().FirstOrDefaultAsync(d => d.TradeName == name);
+    return await _db.Drugs.Where(d => d.TradeName.ToLower().Contains(name.ToLower())).ToListAsync();
   }
 
   public async Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName)
   {
-    return await _db.Drugs.AsNoTracking().Where(d => d.GenericName == genericName).ToListAsync();
+    return await _db.Drugs.AsNoTracking().Where(d => d.GenericName.ToLower().Contains(genericName.ToLower())).ToListAsync();
   }
 
   public async Task<List<Drug>> GetNonPrescriptionDrugsAsync()

@@ -19,19 +19,3 @@ Content-Type: application/json
     "userName" : "ahmed",
     "password" : "12345678"
 }
-
-###Add Drug
-POST {{baseUrl}}/api/drugs/
-Content-Type: application/json
-
-{
-    "name": "Augmentin 1GM 14Tab",
-    "genericName" : "Amoxicillin + Clavulanic Acid",
-    "companyName" : "Smithkline Beecham",
-    "price" :210,
-    "reorderLevel" : 10,
-    "requirePrescription" : true
-    }
-
-###Get All Drug
-GET  {{baseUrl}}/api/drugs/

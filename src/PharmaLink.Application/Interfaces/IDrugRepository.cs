@@ -9,7 +9,7 @@ public interface IDrugRepository
     void UpdateDrug(Drug drug);
     void DeleteDrug(Drug drug);
     Task<Drug?> GetDrugByIdAsync(Guid id);
-    Task<Drug?> GetDrugByNameAsync(string name);
+    Task<List<Drug>> GetDrugByNameAsync(string name);
     Task<List<Drug>> GetAllDrugsAsync();
     Task<List<Drug>> GetNonPrescriptionDrugsAsync();
     Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName);

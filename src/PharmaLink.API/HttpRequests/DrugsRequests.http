@@ -1,0 +1,67 @@
+@BaseUrl = http://localhost:5199/api/drugs
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZjYwZTJhZC00ODY5LTRjNWQtNDI0ZS0wOGRmNWFhZTZlYWUiLCJuYW1lIjoiYWhtZWQiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJDdXN0b21lciIsIkZ1bGxOYW1lIjoiQWhtZWQgTW9yYWQiLCJCcmFuY2hJZCI6IiIsImV4cCI6MTc5NzM0MTgzNCwiaXNzIjoiTXlBcHAiLCJhdWQiOiJNeUFwcFVzZXJzIn0.IjxHRDY4mJKnQnFdE8K2CdrQ44d9ZxDGreQ0b6x60mQ
+
+
+# Add New Drug
+POST  {{BaseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name" : "Alphintern 30Tabs",
+    "genericName" : "Chymotrypsin + Trypsin",
+    "companyName" : "Amoun",
+    "price" : 87,
+    "reorderLevel" : 10,
+    "requirePrescription" : false 
+}
+
+### Get Drug By Id
+GET {{BaseUrl}}/REPLACE_WITH_ID
+Accept: application/json
+Authorization: Bearer {{token}}
+
+
+### Get All Drugs
+GET {{BaseUrl}}
+Accept: application/json
+Authorization: Bearer {{token}}
+
+
+### Update Drug By Id
+PATCH {{BaseUrl}}/REPLACE_WITH_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+{
+    "name" : "",
+    "genericName" : "",
+    "companyName" : "",
+    "price" : ,
+    "reorderLevel" : ,
+    "requirePrescription" : 
+}
+
+### Delete Drug By Id
+DELETE {{BaseUrl}}/REPLACE_WITH_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+### Get Drug By Name
+GET {{BaseUrl}}/n?name=REPLACE_WITH_NAME
+Accept: application/json
+Authorization: Bearer {{token}}
+
+
+### Get Drugs By Generic Name
+GET {{BaseUrl}}/generic?genericName=REPLACE_WITH_NAME
+Accept: application/json
+Authorization: Bearer {{token}}
+
+
+### Get Non Prescription Drugs
+GET {{BaseUrl}}/non-prescription
+Accept: application/json
+Authorization: Bearer {{token}}
