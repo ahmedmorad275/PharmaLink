@@ -39,6 +39,8 @@ public class DrugService : IDrugService
   public async Task DeleteDrugAsync(Guid id, CancellationToken ct = default)
   {
     var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
+    if (await _drugRepository.HasStockAsync(drug.Id, ct))
+      throw new ConflictException("Drug has stock quantity.");
 
     _drugRepository.DeleteDrug(drug);
 

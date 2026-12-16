@@ -14,4 +14,6 @@ public interface IDrugRepository
     Task<List<Drug>> GetNonPrescriptionDrugsAsync(CancellationToken ct = default);
     Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName, CancellationToken ct = default);
     Task<bool> CheckNameExistAsync(string name, Guid? id, CancellationToken ct = default);
+    Task<bool> HasStockAsync(Guid id, CancellationToken ct = default);
+
 }

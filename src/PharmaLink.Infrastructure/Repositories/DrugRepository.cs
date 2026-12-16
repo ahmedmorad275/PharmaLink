@@ -65,4 +65,9 @@ public class DrugRepository : IDrugRepository
 
     return await query.AnyAsync(ct);
   }
+
+  public async Task<bool> HasStockAsync(Guid id, CancellationToken ct = default)
+  {
+    return await _db.Batches.AnyAsync(b => b.DrugId == id && b.Quantity > 0, ct);
+  }
 }
