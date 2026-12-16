@@ -1,5 +1,5 @@
 @BaseUrl = http://localhost:5199/api/drugs
-@token = YOUR_TOKEN_HERE
+@token = REPLACE_WITH_YOUT_TOKEN
 
 
 # Add New Drug
@@ -17,7 +17,7 @@ Authorization: Bearer {{token}}
 }
 
 ### Get Drug By Id
-GET {{BaseUrl}}/0cdfdec2-7b5c-46af-cbd8-08df5a8d5617
+GET {{BaseUrl}}/REPLACE_WITH_ID
 Accept: application/json
 Authorization: Bearer {{token}}
 
@@ -34,12 +34,12 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "name" : "Panadol Extra 48Tabs",
-    "genericName" : "Caffeine + Paracetamol",
-    "companyName" : "Glaxo Smithkline",
-    "price" : 108,
-    "reorderLevel" : 15,
-    "requirePrescription" : false 
+    "name" : "Augmentin 1GM 14 Tabs",
+    "genericName" : "Amoxicillin + Clavulanic Acid",
+    "companyName" : "Smithkline Beecham",
+    "price" : 210,
+    "reorderLevel" : 10,
+    "requirePrescription" : true 
 }
 
 ### Delete Drug By Id

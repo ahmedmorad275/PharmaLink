@@ -1,3 +1,4 @@
+using PharmaLink.Application.DTOs.Common;
 using PharmaLink.Application.DTOs.Drugs;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Domain.Entities;
@@ -47,10 +48,22 @@ public class DrugService : IDrugService
     await _uow.SaveChangesAsync(ct);
   }
 
-  public async Task<List<DrugResponseDto>> GetAllDrugsAsync(CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(int pageSize, int pageNumber, CancellationToken ct = default)
   {
     var drugs = await _drugRepository.GetAllDrugsAsync(ct);
-    return drugs.Select(ToDrugResponse).ToList();
+
+    var data = drugs.Select(ToDrugResponse)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+    return new PagedResult<DrugResponseDto>()
+    {
+      Data = data,
+      PageNumber = pageNumber,
+      PageSize = pageSize <= 100 ? pageSize : 100,
+      TotalCount = data.Count
+    };
   }
 
   public async Task<DrugResponseDto> GetDrugByIdAsync(Guid id, CancellationToken ct = default)
@@ -59,28 +72,61 @@ public class DrugService : IDrugService
     return ToDrugResponse(drug);
   }
 
-  public async Task<List<DrugResponseDto>> GetDrugByNameAsync(string name, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetDrugByNameAsync(string name, int pageSize, int pageNumber, CancellationToken ct = default)
   {
     var drugs = await _drugRepository.GetDrugByNameAsync(name, ct);
 
-    return drugs.Select(ToDrugResponse).ToList();
+    var data = drugs.Select(ToDrugResponse)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+    return new PagedResult<DrugResponseDto>()
+    {
+      Data = data,
+      PageNumber = pageNumber,
+      PageSize = pageSize <= 100 ? pageSize : 100,
+      TotalCount = data.Count
+    };
   }
 
-  public async Task<List<DrugResponseDto>> GetDrugsByGenericNameAsync(string genericName, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetDrugsByGenericNameAsync(string genericName, int pageSize, int pageNumber, CancellationToken ct = default)
   {
     var drugs = await _drugRepository.GetDrugsByGenericNameAsync(genericName, ct);
-    return drugs.Select(ToDrugResponse).ToList();
+    var data = drugs.Select(ToDrugResponse)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+    return new PagedResult<DrugResponseDto>()
+    {
+      Data = data,
+      PageNumber = pageNumber,
+      PageSize = pageSize <= 100 ? pageSize : 100,
+      TotalCount = data.Count
+    };
   }
 
-  public async Task<List<DrugResponseDto>> GetNonPrescriptionDrugsAsync(CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, CancellationToken ct = default)
   {
     var drugs = await _drugRepository.GetNonPrescriptionDrugsAsync(ct);
-    return drugs.Select(ToDrugResponse).ToList();
+    var data = drugs.Select(ToDrugResponse)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+    return new PagedResult<DrugResponseDto>()
+    {
+      Data = data,
+      PageNumber = pageNumber,
+      PageSize = pageSize <= 100 ? pageSize : 100,
+      TotalCount = data.Count
+    };
   }
 
   public async Task UpdateDrugAsync(Guid id, UpdateDrugDto dto, CancellationToken ct = default)
   {
-    var drug = await _drugRepository.GetDrugByIdAsync(id) ?? throw new NotFoundException("Drug not found.");
+    var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
 
     if (await _drugRepository.CheckNameExistAsync(dto.Name, id, ct))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
