@@ -1,6 +1,6 @@
 using PharmaLink.Application.Interfaces;
 
-namespace PharmaLink.Infrastructure.Repositories;
+namespace PharmaLink.Infrastructure.Services;
 
 public sealed class PasswordHasher : IPasswordHasher
 {

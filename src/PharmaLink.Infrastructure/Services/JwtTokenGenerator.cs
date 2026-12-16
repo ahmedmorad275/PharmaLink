@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Domain.Entities;
 
-namespace PharmaLink.Infrastructure.Repositories;
+namespace PharmaLink.Infrastructure.Services;
 
 public sealed class JwtTokenGenerator : IJwtTokenGenerator
 {
@@ -24,13 +24,13 @@ public sealed class JwtTokenGenerator : IJwtTokenGenerator
     var claims = new List<Claim>()
         {
 
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Name, user.UserName),
-            new Claim(ClaimTypes.Role, user.Role.ToString()),
-            new Claim("FullName", user.FullName),
-            new Claim("BranchId",user.BranchId.ToString()!)
+            new (JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new (JwtRegisteredClaimNames.Name, user.UserName),
+            new (ClaimTypes.Role, user.Role.ToString()),
+            new ("FullName", user.FullName),
         };
-
+    if (user.BranchId.HasValue)
+      claims.Add(new("BranchId", user.BranchId.Value.ToString()));
     var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Secret"]!));
 
     var creds = new SigningCredentials(key, algorithm: SecurityAlgorithms.HmacSha256);

@@ -13,9 +13,11 @@ public class BatchConfiguration : IEntityTypeConfiguration<Batch>
 
         builder.Property(b => b.RowVersion).IsRowVersion();
 
-        builder.HasOne(b => b.Drug).WithMany(d => d.Batches).HasForeignKey(b => b.DrugId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasQueryFilter(b => !b.Drug.IsDeleted);
 
-        builder.HasOne(b => b.Branch).WithMany(o => o.Batches).HasForeignKey(b => b.BranchId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(b => b.Drug).WithMany(d => d.Batches).HasForeignKey(b => b.DrugId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(b => b.Branch).WithMany(o => o.Batches).HasForeignKey(b => b.BranchId).OnDelete(DeleteBehavior.Restrict);
     }
 
 }

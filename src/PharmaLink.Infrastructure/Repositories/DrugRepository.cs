@@ -14,9 +14,9 @@ public class DrugRepository : IDrugRepository
     _db = db;
   }
 
-  public async Task AddDrugAsync(Drug drug)
+  public async Task AddDrugAsync(Drug drug, CancellationToken ct = default)
   {
-    await _db.Drugs.AddAsync(drug);
+    await _db.Drugs.AddAsync(drug, ct);
   }
 
   public void DeleteDrug(Drug drug)
@@ -26,29 +26,29 @@ public class DrugRepository : IDrugRepository
     _db.Drugs.Update(drug);
   }
 
-  public async Task<List<Drug>> GetAllDrugsAsync()
+  public async Task<List<Drug>> GetAllDrugsAsync(CancellationToken ct = default)
   {
-    return await _db.Drugs.AsNoTracking().ToListAsync();
+    return await _db.Drugs.AsNoTracking().ToListAsync(ct);
   }
 
-  public async Task<Drug?> GetDrugByIdAsync(Guid id)
+  public async Task<Drug?> GetDrugByIdAsync(Guid id, CancellationToken ct = default)
   {
-    return await _db.Drugs.FirstOrDefaultAsync(d => d.Id == id);
+    return await _db.Drugs.FirstOrDefaultAsync(d => d.Id == id, ct);
   }
 
-  public async Task<List<Drug>> GetDrugByNameAsync(string name)
+  public async Task<List<Drug>> GetDrugByNameAsync(string name, CancellationToken ct = default)
   {
-    return await _db.Drugs.Where(d => d.TradeName.ToLower().StartsWith(name.ToLower())).ToListAsync();
+    return await _db.Drugs.Where(d => d.TradeName.ToLower().StartsWith(name.ToLower())).ToListAsync(ct);
   }
 
-  public async Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName)
+  public async Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName, CancellationToken ct = default)
   {
-    return await _db.Drugs.AsNoTracking().Where(d => d.GenericName.ToLower().StartsWith(genericName.ToLower())).ToListAsync();
+    return await _db.Drugs.AsNoTracking().Where(d => d.GenericName.ToLower().StartsWith(genericName.ToLower())).ToListAsync(ct);
   }
 
-  public async Task<List<Drug>> GetNonPrescriptionDrugsAsync()
+  public async Task<List<Drug>> GetNonPrescriptionDrugsAsync(CancellationToken ct = default)
   {
-    return await _db.Drugs.AsNoTracking().Where(d => !d.RequiresPrescription).ToListAsync();
+    return await _db.Drugs.AsNoTracking().Where(d => !d.RequiresPrescription).ToListAsync(ct);
   }
 
   public void UpdateDrug(Drug drug)
@@ -56,8 +56,13 @@ public class DrugRepository : IDrugRepository
     _db.Drugs.Update(drug);
   }
 
-  public async Task<bool> CheckNameExistAsync(string name, Guid? id)
+  public async Task<bool> CheckNameExistAsync(string name, Guid? id, CancellationToken ct = default)
   {
-    return await _db.Drugs.AnyAsync(d => d.TradeName.ToLower() == name.ToLower() && id == null || d.Id != id);
+    var query = _db.Drugs.Where(d => d.TradeName.ToLower() == name.ToLower());
+
+    if (id.HasValue)
+      query = query.Where(d => d.Id != id.Value);
+
+    return await query.AnyAsync(ct);
   }
 }

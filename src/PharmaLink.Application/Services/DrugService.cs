@@ -18,7 +18,7 @@ public class DrugService : IDrugService
 
   public async Task<DrugResponseDto> AddDrugAsync(AddDrugDto dto, CancellationToken ct = default)
   {
-    if (await _drugRepository.CheckNameExistAsync(dto.Name, null))
+    if (await _drugRepository.CheckNameExistAsync(dto.Name, null, ct))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
 
     var drug = new Drug()
@@ -31,14 +31,14 @@ public class DrugService : IDrugService
       RequiresPrescription = dto.RequirePrescription,
       IsDeleted = false
     };
-    await _drugRepository.AddDrugAsync(drug);
+    await _drugRepository.AddDrugAsync(drug, ct);
     await _uow.SaveChangesAsync(ct);
     return ToDrugResponse(drug);
   }
 
   public async Task DeleteDrugAsync(Guid id, CancellationToken ct = default)
   {
-    var drug = await _drugRepository.GetDrugByIdAsync(id) ?? throw new NotFoundException("Drug not found.");
+    var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
 
     _drugRepository.DeleteDrug(drug);
 
@@ -47,32 +47,32 @@ public class DrugService : IDrugService
 
   public async Task<List<DrugResponseDto>> GetAllDrugsAsync(CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetAllDrugsAsync();
+    var drugs = await _drugRepository.GetAllDrugsAsync(ct);
     return drugs.Select(ToDrugResponse).ToList();
   }
 
   public async Task<DrugResponseDto> GetDrugByIdAsync(Guid id, CancellationToken ct = default)
   {
-    var drug = await _drugRepository.GetDrugByIdAsync(id) ?? throw new NotFoundException("Drug not found.");
+    var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
     return ToDrugResponse(drug);
   }
 
   public async Task<List<DrugResponseDto>> GetDrugByNameAsync(string name, CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetDrugByNameAsync(name);
+    var drugs = await _drugRepository.GetDrugByNameAsync(name, ct);
 
     return drugs.Select(ToDrugResponse).ToList();
   }
 
   public async Task<List<DrugResponseDto>> GetDrugsByGenericNameAsync(string genericName, CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetDrugsByGenericNameAsync(genericName);
+    var drugs = await _drugRepository.GetDrugsByGenericNameAsync(genericName, ct);
     return drugs.Select(ToDrugResponse).ToList();
   }
 
   public async Task<List<DrugResponseDto>> GetNonPrescriptionDrugsAsync(CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetNonPrescriptionDrugsAsync();
+    var drugs = await _drugRepository.GetNonPrescriptionDrugsAsync(ct);
     return drugs.Select(ToDrugResponse).ToList();
   }
 
@@ -80,7 +80,7 @@ public class DrugService : IDrugService
   {
     var drug = await _drugRepository.GetDrugByIdAsync(id) ?? throw new NotFoundException("Drug not found.");
 
-    if (await _drugRepository.CheckNameExistAsync(dto.Name, id))
+    if (await _drugRepository.CheckNameExistAsync(dto.Name, id, ct))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
 
     drug.CompanyName = dto.CompanyName;

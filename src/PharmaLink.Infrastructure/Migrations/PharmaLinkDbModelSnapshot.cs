@@ -277,13 +277,13 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.HasOne("PharmaLink.Domain.Entities.Branch", "Branch")
                         .WithMany("Batches")
                         .HasForeignKey("BranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PharmaLink.Domain.Entities.Drug", "Drug")
                         .WithMany("Batches")
                         .HasForeignKey("DrugId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Branch");

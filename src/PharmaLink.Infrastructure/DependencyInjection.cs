@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Infrastructure.Persistence;
 using PharmaLink.Infrastructure.Repositories;
+using PharmaLink.Infrastructure.Services;
 
 namespace PharmaLink.Infrastructure;
 
