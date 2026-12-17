@@ -1,8 +1,7 @@
 @BaseUrl = http://localhost:5199/api/drugs
 @token = REPLACE_WITH_YOUT_TOKEN
 
-
-# Add New Drug
+### Add New Drug
 POST {{BaseUrl}}
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -13,7 +12,7 @@ Authorization: Bearer {{token}}
     "companyName" : "Glaxo Smithkline",
     "price" : 108,
     "reorderLevel" : 15,
-    "requirePrescription" : false 
+    "requirePrescription" : false
 }
 
 ### Get Drug By Id
@@ -39,7 +38,7 @@ Authorization: Bearer {{token}}
     "companyName" : "Smithkline Beecham",
     "price" : 210,
     "reorderLevel" : 10,
-    "requirePrescription" : true 
+    "requirePrescription" : true
 }
 
 ### Delete Drug By Id

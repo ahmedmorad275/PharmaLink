@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using PharmaLink.API.Exceptions;
 using PharmaLink.Application;
 using PharmaLink.Application.Interfaces;
@@ -17,6 +18,22 @@ builder.Services.AddOpenApi();
 
 var jwt = builder.Configuration.GetSection("Jwt");
 var key = Encoding.UTF8.GetBytes(jwt["Secret"]!);
+
+builder.Services.AddSwaggerGen(options =>
+{
+  options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+  {
+    Title = "PharmaLink API",
+    Version = "v1"
+  });
+
+  options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+  {
+    Scheme = "Bearer",
+
+  })
+
+});
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);

@@ -48,21 +48,16 @@ public class DrugService : IDrugService
     await _uow.SaveChangesAsync(ct);
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(int pageSize, int pageNumber, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir = "desc", CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetAllDrugsAsync(ct);
-
-    var data = drugs.Select(ToDrugResponse)
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
+    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
 
     return new PagedResult<DrugResponseDto>()
     {
-      Data = data,
+      Data = [.. drugs.Select(ToDrugResponse)],
       PageNumber = pageNumber,
-      PageSize = pageSize <= 100 ? pageSize : 100,
-      TotalCount = data.Count
+      PageSize = pageSize,
+      TotalCount = count
     };
   }
 
@@ -72,55 +67,42 @@ public class DrugService : IDrugService
     return ToDrugResponse(drug);
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetDrugByNameAsync(string name, int pageSize, int pageNumber, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetDrugsByNameAsync(string name, int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetDrugByNameAsync(name, ct);
-
-    var data = drugs.Select(ToDrugResponse)
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
+    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, name, null, sortBy, sortDir, ct);
 
     return new PagedResult<DrugResponseDto>()
     {
-      Data = data,
+      Data = [.. drugs.Select(ToDrugResponse)],
       PageNumber = pageNumber,
-      PageSize = pageSize <= 100 ? pageSize : 100,
-      TotalCount = data.Count
+      PageSize = pageSize,
+      TotalCount = count
     };
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetDrugsByGenericNameAsync(string genericName, int pageSize, int pageNumber, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetDrugsByGenericNameAsync(string generic, int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetDrugsByGenericNameAsync(genericName, ct);
-    var data = drugs.Select(ToDrugResponse)
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
+    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, null, generic, sortBy, sortDir, ct);
 
     return new PagedResult<DrugResponseDto>()
     {
-      Data = data,
+      Data = [.. drugs.Select(ToDrugResponse)],
       PageNumber = pageNumber,
-      PageSize = pageSize <= 100 ? pageSize : 100,
-      TotalCount = data.Count
+      PageSize = pageSize,
+      TotalCount = count
     };
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
   {
-    var drugs = await _drugRepository.GetNonPrescriptionDrugsAsync(ct);
-    var data = drugs.Select(ToDrugResponse)
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
+    var (count, drugs) = await _drugRepository.GetNonPrescriptionDrugsAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
 
     return new PagedResult<DrugResponseDto>()
     {
-      Data = data,
+      Data = [.. drugs.Select(ToDrugResponse)],
       PageNumber = pageNumber,
-      PageSize = pageSize <= 100 ? pageSize : 100,
-      TotalCount = data.Count
+      PageSize = pageSize,
+      TotalCount = count
     };
   }
 
