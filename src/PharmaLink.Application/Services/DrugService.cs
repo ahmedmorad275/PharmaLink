@@ -48,7 +48,7 @@ public class DrugService : IDrugService
     await _uow.SaveChangesAsync(ct);
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir = "desc", CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
   {
     var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
 

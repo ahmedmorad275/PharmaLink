@@ -76,7 +76,7 @@ public class DrugRepository : IDrugRepository
     return (await query.CountAsync(ct), await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct));
   }
 
-  public async Task<(int count, List<Drug> drugs)> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir = "desc", CancellationToken ct = default)
+  public async Task<(int count, List<Drug> drugs)> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir, CancellationToken ct = default)
   {
     var query = PagedQuery(search, generic, sortBy, sortDir);
 
@@ -85,7 +85,7 @@ public class DrugRepository : IDrugRepository
     return (await query.CountAsync(ct), await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct));
   }
 
-  private IQueryable<Drug> PagedQuery(string? search, string? generic, string? sortBy, string sortDir = "desc")
+  private IQueryable<Drug> PagedQuery(string? search, string? generic, string? sortBy, string sortDir)
   {
     var query = _db.Drugs.AsNoTracking();
 

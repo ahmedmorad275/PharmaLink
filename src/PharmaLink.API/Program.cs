@@ -29,9 +29,18 @@ builder.Services.AddSwaggerGen(options =>
 
   options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
   {
-    Scheme = "Bearer",
+    Scheme = "bearer",
+    Type = SecuritySchemeType.Http,
+    In = ParameterLocation.Header,
+    Name = "Authorization",
+    Description = "ENTER_YOUR_TOKEN_HERE",
+    BearerFormat = "JWT",
+  });
 
-  })
+  options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+  {
+    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+  });
 
 });
 
@@ -65,7 +74,11 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-  app.MapOpenApi();
+  app.UseSwagger();
+  app.UseSwaggerUI(o =>
+  {
+    o.SwaggerEndpoint("/swagger/v1/swagger.json", "PharmaLink API v1");
+  });
 }
 
 await using var scope = app.Services.CreateAsyncScope();
