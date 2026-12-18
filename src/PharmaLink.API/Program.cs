@@ -14,7 +14,6 @@ using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
 
 var jwt = builder.Configuration.GetSection("Jwt");
 var key = Encoding.UTF8.GetBytes(jwt["Secret"]!);
@@ -72,6 +71,15 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+  var dbContext = scope.ServiceProvider.GetRequiredService<PharmaLinkDb>();
+  var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+  await DatabaseSeeder.SeedAsync(dbContext, passwordHasher, builder.Configuration);
+}
+
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
   app.UseSwagger();
@@ -81,12 +89,6 @@ if (app.Environment.IsDevelopment())
   });
 }
 
-await using var scope = app.Services.CreateAsyncScope();
-var dbContext = scope.ServiceProvider.GetRequiredService<PharmaLinkDb>();
-var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-await DatabaseSeeder.SeedAsync(dbContext, passwordHasher, builder.Configuration);
-
-app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -10,6 +10,8 @@ public class DrugService : IDrugService
 {
   private readonly IDrugRepository _drugRepository;
   private readonly IUnitOfWork _uow;
+  private const int MaxPageSize = 100;
+  private static readonly string[] AllowedSortFields = ["name", "price", "generic"];
 
   public DrugService(IDrugRepository drugRepository, IUnitOfWork uow)
   {
@@ -40,70 +42,21 @@ public class DrugService : IDrugService
   public async Task DeleteDrugAsync(Guid id, CancellationToken ct = default)
   {
     var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
-    if (await _drugRepository.HasStockAsync(drug.Id, ct))
-      throw new ConflictException("Drug has stock quantity.");
+
+    var inStock = await _drugRepository.GetInStockBatchesAsync(drug.Id, ct);
+
+    if (inStock.Count > 0)
+    {
+      var totalQuantity = inStock.Sum(b => b.Quantity);
+
+      var branches = string.Join(", ", inStock.Select(b => b.Branch.Name).Distinct());
+
+      throw new ConflictException($"Cannot delete {drug.TradeName}: {totalQuantity} unit(s) in stock at {branches}.");
+    }
 
     _drugRepository.DeleteDrug(drug);
 
     await _uow.SaveChangesAsync(ct);
-  }
-
-  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
-  {
-    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
-
-    return new PagedResult<DrugResponseDto>()
-    {
-      Data = [.. drugs.Select(ToDrugResponse)],
-      PageNumber = pageNumber,
-      PageSize = pageSize,
-      TotalCount = count
-    };
-  }
-
-  public async Task<DrugResponseDto> GetDrugByIdAsync(Guid id, CancellationToken ct = default)
-  {
-    var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
-    return ToDrugResponse(drug);
-  }
-
-  public async Task<PagedResult<DrugResponseDto>> GetDrugsByNameAsync(string name, int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
-  {
-    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, name, null, sortBy, sortDir, ct);
-
-    return new PagedResult<DrugResponseDto>()
-    {
-      Data = [.. drugs.Select(ToDrugResponse)],
-      PageNumber = pageNumber,
-      PageSize = pageSize,
-      TotalCount = count
-    };
-  }
-
-  public async Task<PagedResult<DrugResponseDto>> GetDrugsByGenericNameAsync(string generic, int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
-  {
-    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, null, generic, sortBy, sortDir, ct);
-
-    return new PagedResult<DrugResponseDto>()
-    {
-      Data = [.. drugs.Select(ToDrugResponse)],
-      PageNumber = pageNumber,
-      PageSize = pageSize,
-      TotalCount = count
-    };
-  }
-
-  public async Task<PagedResult<DrugResponseDto>> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
-  {
-    var (count, drugs) = await _drugRepository.GetNonPrescriptionDrugsAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
-
-    return new PagedResult<DrugResponseDto>()
-    {
-      Data = [.. drugs.Select(ToDrugResponse)],
-      PageNumber = pageNumber,
-      PageSize = pageSize,
-      TotalCount = count
-    };
   }
 
   public async Task UpdateDrugAsync(Guid id, UpdateDrugDto dto, CancellationToken ct = default)
@@ -124,9 +77,66 @@ public class DrugService : IDrugService
     await _uow.SaveChangesAsync(ct);
   }
 
+  public async Task<DrugResponseDto> GetDrugByIdAsync(Guid id, CancellationToken ct = default)
+  {
+    var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
+    return ToDrugResponse(drug);
+  }
 
-  private DrugResponseDto ToDrugResponse(Drug drug)
+  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(string? search, string? generic, int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
+  {
+    (pageSize, pageNumber) = NormalizePaging(pageSize, pageNumber);
+
+    (sortBy, sortDir) = NormalizeSort(sortBy, sortDir);
+
+    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, search, generic, sortBy, sortDir, ct);
+
+    return new PagedResult<DrugResponseDto>()
+    {
+      Data = [.. drugs.Select(ToDrugResponse)],
+      PageNumber = pageNumber,
+      PageSize = pageSize,
+      TotalCount = count
+    };
+  }
+
+  public async Task<PagedResult<DrugResponseDto>> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
+  {
+    (pageSize, pageNumber) = NormalizePaging(pageSize, pageNumber);
+
+    (sortBy, sortDir) = NormalizeSort(sortBy, sortDir);
+
+    var (count, drugs) = await _drugRepository.GetNonPrescriptionDrugsAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
+
+    return new PagedResult<DrugResponseDto>()
+    {
+      Data = [.. drugs.Select(ToDrugResponse)],
+      PageNumber = pageNumber,
+      PageSize = pageSize,
+      TotalCount = count
+    };
+  }
+
+  // Helper Methods
+  private static DrugResponseDto ToDrugResponse(Drug drug)
   {
     return new DrugResponseDto(drug.Id, drug.TradeName, drug.GenericName, drug.CompanyName, drug.Price, drug.ReorderLevel, drug.RequiresPrescription);
+  }
+
+  private static (int pageSize, int pageNumber) NormalizePaging(int pageSize, int pageNumber)
+  {
+    return (Math.Clamp(pageSize, 10, MaxPageSize), Math.Max(1, pageNumber));
+  }
+
+  private static (string sortBy, string sortDir) NormalizeSort(string? sortBy, string? sortDir)
+  {
+    var field = string.IsNullOrWhiteSpace(sortBy) ? "name" : sortBy.Trim().ToLowerInvariant();
+
+    if (!AllowedSortFields.Contains(field))
+      throw new BadRequestException($"Unknown sort by '{sortBy}'. Allowed Values: {string.Join(", ", AllowedSortFields)}.");
+
+    var dir = string.Equals(sortDir, "desc", StringComparison.OrdinalIgnoreCase) ? "desc" : "asc";
+
+    return (field, dir);
   }
 }

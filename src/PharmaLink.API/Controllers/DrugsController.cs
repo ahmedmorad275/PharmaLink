@@ -18,9 +18,9 @@ namespace PharmaLink.API.Controllers
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetAll(string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, CancellationToken ct = default)
+    public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetAll(string? search = null, string? generic = null, string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, CancellationToken ct = default)
     {
-      return await drugService.GetAllDrugsAsync(pageSize, pageNumber, sortBy, sortDir, ct);
+      return await drugService.GetAllDrugsAsync(search, generic, pageSize, pageNumber, sortBy, sortDir, ct);
     }
 
     [HttpPost]
@@ -47,22 +47,10 @@ namespace PharmaLink.API.Controllers
       return NoContent();
     }
 
-    [HttpGet("search")]
-    public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetByName(string name, string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, CancellationToken ct = default)
-    {
-      return await drugService.GetDrugsByNameAsync(name, pageSize, pageNumber, sortBy, sortDir, ct);
-    }
-
     [HttpGet("non-prescription")]
     public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetNonPrescription(string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, CancellationToken ct = default)
     {
       return await drugService.GetNonPrescriptionDrugsAsync(pageSize, pageNumber, sortBy, sortDir, ct);
-    }
-
-    [HttpGet("generic")]
-    public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetDrugsByGenericName(string genericName, string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, CancellationToken ct = default)
-    {
-      return await drugService.GetDrugsByGenericNameAsync(genericName, pageSize, pageNumber, sortBy, sortDir, ct);
     }
   }
 }

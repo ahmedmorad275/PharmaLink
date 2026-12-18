@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using PharmaLink.Application.DTOs.Common;
-using PharmaLink.Application.DTOs.Drugs;
 using PharmaLink.Application.Interfaces;
 using PharmaLink.Domain.Entities;
 using PharmaLink.Infrastructure.Persistence;
@@ -28,26 +26,10 @@ public class DrugRepository : IDrugRepository
     _db.Drugs.Update(drug);
   }
 
-  // public async Task<List<Drug>> GetAllDrugsAsync(CancellationToken ct = default)
-  // {
-  //   return await _db.Drugs.AsNoTracking().ToListAsync(ct);
-  // }
-
   public async Task<Drug?> GetDrugByIdAsync(Guid id, CancellationToken ct = default)
   {
     return await _db.Drugs.FirstOrDefaultAsync(d => d.Id == id, ct);
   }
-
-  //   public async Task<List<Drug>> GetDrugByNameAsync(string name, CancellationToken ct = default)
-  //   {
-  //     return await _db.Drugs.Where(d => d.TradeName.StartsWith(name, StringComparison.OrdinalIgnoreCase)).ToListAsync(ct);
-  //   }
-  //
-  //   public async Task<List<Drug>> GetDrugsByGenericNameAsync(string genericName, CancellationToken ct = default)
-  //   {
-  //     return await _db.Drugs.AsNoTracking().Where(d => d.GenericName.StartsWith(genericName, StringComparison.OrdinalIgnoreCase)).ToListAsync(ct);
-  //   }
-  //
 
   public void UpdateDrug(Drug drug)
   {
@@ -64,9 +46,15 @@ public class DrugRepository : IDrugRepository
     return await query.AnyAsync(ct);
   }
 
-  public async Task<bool> HasStockAsync(Guid id, CancellationToken ct = default)
+  public async Task<List<Batch>> GetInStockBatchesAsync(Guid id, CancellationToken ct = default)
   {
-    return await _db.Batches.AnyAsync(b => b.DrugId == id && b.Quantity > 0, ct);
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+    return await _db.Batches.AsNoTracking()
+                            .Include(b => b.Branch)
+                            .Where(b => b.DrugId == id && b.Quantity > 0 && b.ExpiryDate >= today)
+                            .OrderBy(b => b.ExpiryDate)
+                            .ToListAsync(ct);
   }
 
   public async Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir = "desc", CancellationToken ct = default)
@@ -89,11 +77,19 @@ public class DrugRepository : IDrugRepository
   {
     var query = _db.Drugs.AsNoTracking();
 
-    if (search != null)
-      query = _db.Drugs.Where(d => d.TradeName.StartsWith(search, StringComparison.OrdinalIgnoreCase));
+    if (!string.IsNullOrWhiteSpace(search))
+    {
+      var term = search.Trim();
+      query = _db.Drugs.Where(d => d.TradeName.StartsWith(term)
+                                || d.GenericName.StartsWith(term)
+                                || d.CompanyName.StartsWith(term));
+    }
 
-    if (generic != null)
-      query = query.Where(d => d.GenericName.StartsWith(generic, StringComparison.OrdinalIgnoreCase));
+    if (!string.IsNullOrWhiteSpace(generic))
+    {
+      var term = generic.Trim();
+      query = query.Where(d => d.GenericName.StartsWith(generic));
+    }
 
     query = sortBy switch
     {
