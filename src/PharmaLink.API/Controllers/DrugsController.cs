@@ -18,9 +18,9 @@ namespace PharmaLink.API.Controllers
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetAll(string? search = null, string? generic = null, string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, bool? requirePrescription = null, CancellationToken ct = default)
+    public async Task<ActionResult<PagedResult<DrugResponseDto>>> GetAll(string? search = null, string sortBy = "name", string sortDir = "asc", int pageSize = 10, int pageNumber = 1, bool? requirePrescription = null, CancellationToken ct = default)
     {
-      return await drugService.GetAllDrugsAsync(search, generic, pageSize, pageNumber, sortBy, sortDir, requirePrescription, ct);
+      return await drugService.GetAllDrugsAsync(search, pageSize, pageNumber, sortBy, sortDir, requirePrescription, ct);
     }
 
     [HttpPost]

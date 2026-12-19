@@ -46,12 +46,3 @@ public class BadRequestException : AppException
   {
   }
 }
-
-public class AppValidationException : AppException
-{
-  public IDictionary<string, string[]> Errors { get; }
-  public AppValidationException(IDictionary<string, string[]> errors) : base(400, "Validation Exception", "One or more validation errors occurred.")
-  {
-    Errors = errors;
-  }
-}

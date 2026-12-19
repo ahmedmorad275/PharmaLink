@@ -48,11 +48,6 @@ public class GlobalExceptionHandler : IExceptionHandler
       ProblemDetails = problemDetails
     };
 
-    if (exception is AppValidationException validationException)
-    {
-      context.ProblemDetails.Extensions["errors"] = validationException.Errors;
-    }
-
     httpContext.Response.StatusCode = status;
 
     return await _problemDetailsService.TryWriteAsync(context);

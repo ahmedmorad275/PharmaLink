@@ -55,14 +55,14 @@ public class DrugRepository : IDrugRepository
                             .ToListAsync(ct);
   }
 
-  public async Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir = "desc", bool? requirePrescription = null, CancellationToken ct = default)
+  public async Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? sortBy, string sortDir = "desc", bool? requirePrescription = null, CancellationToken ct = default)
   {
-    var query = PagedQuery(search, generic, sortBy, sortDir, requirePrescription);
+    var query = PagedQuery(search, sortBy, sortDir, requirePrescription);
 
     return (await query.CountAsync(ct), await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct));
   }
 
-  private IQueryable<Drug> PagedQuery(string? search, string? generic, string? sortBy, string sortDir, bool? requirePrescription = null)
+  private IQueryable<Drug> PagedQuery(string? search, string? sortBy, string sortDir, bool? requirePrescription = null)
   {
     var query = _db.Drugs.AsNoTracking();
 
@@ -72,12 +72,6 @@ public class DrugRepository : IDrugRepository
       query = query.Where(d => d.TradeName.StartsWith(term)
                                 || d.GenericName.StartsWith(term)
                                 || d.CompanyName.StartsWith(term));
-    }
-
-    if (!string.IsNullOrWhiteSpace(generic))
-    {
-      var term = generic.Trim();
-      query = query.Where(d => d.GenericName.StartsWith(term));
     }
 
     if (requirePrescription.HasValue)

@@ -10,6 +10,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
   {
     builder.HasIndex(u => u.UserName).IsUnique();
     builder.Property(u => u.UserName).HasMaxLength(50);
+    builder.Property(u => u.FullName).HasMaxLength(250);
 
     builder.Property(u => u.Role).HasConversion<string>();
 

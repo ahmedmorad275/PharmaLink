@@ -21,7 +21,8 @@ public class DrugService : IDrugService
 
   public async Task<DrugResponseDto> AddDrugAsync(AddDrugDto dto, CancellationToken ct = default)
   {
-    if (await _drugRepository.CheckNameExistAsync(dto.Name, null, ct))
+    var name = dto.Name.Trim();
+    if (await _drugRepository.CheckNameExistAsync(name, null, ct))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
 
     var drug = new Drug()
@@ -29,7 +30,7 @@ public class DrugService : IDrugService
       CompanyName = dto.CompanyName,
       GenericName = dto.GenericName,
       Price = dto.Price,
-      TradeName = dto.Name,
+      TradeName = name,
       ReorderLevel = dto.ReorderLevel,
       RequiresPrescription = dto.RequirePrescription,
       IsDeleted = false
@@ -61,15 +62,16 @@ public class DrugService : IDrugService
 
   public async Task UpdateDrugAsync(Guid id, UpdateDrugDto dto, CancellationToken ct = default)
   {
+    var name = dto.Name.Trim();
     var drug = await _drugRepository.GetDrugByIdAsync(id, ct) ?? throw new NotFoundException("Drug not found.");
 
-    if (await _drugRepository.CheckNameExistAsync(dto.Name, id, ct))
+    if (await _drugRepository.CheckNameExistAsync(name, id, ct))
       throw new ConflictException($"Drug with name: {dto.Name} already exist.");
 
     drug.CompanyName = dto.CompanyName;
     drug.GenericName = dto.GenericName;
     drug.Price = dto.Price;
-    drug.TradeName = dto.Name;
+    drug.TradeName = name;
     drug.ReorderLevel = dto.ReorderLevel;
     drug.RequiresPrescription = dto.RequirePrescription;
 
@@ -83,13 +85,13 @@ public class DrugService : IDrugService
     return ToDrugResponse(drug);
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(string? search, string? generic, int pageSize, int pageNumber, string sortBy, string sortDir, bool? requirePrescription = null, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(string? search, int pageSize, int pageNumber, string sortBy, string sortDir, bool? requirePrescription = null, CancellationToken ct = default)
   {
     (pageSize, pageNumber) = NormalizePaging(pageSize, pageNumber);
 
     (sortBy, sortDir) = NormalizeSort(sortBy, sortDir);
 
-    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, search, generic, sortBy, sortDir, requirePrescription, ct);
+    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, search, sortBy, sortDir, requirePrescription, ct);
 
     return new PagedResult<DrugResponseDto>()
     {
@@ -110,6 +112,12 @@ public class DrugService : IDrugService
   {
     if ((long)(pageNumber - 1) * pageSize > int.MaxValue)
       throw new BadRequestException("Page number is too large.");
+
+    if (pageNumber < 1)
+      throw new BadRequestException("Page number must be 1 at least.");
+
+    if (pageSize < 1 || pageSize > MaxPageSize)
+      throw new BadRequestException($"Page size must be between 1 and {MaxPageSize}.");
 
     return (Math.Clamp(pageSize, 1, MaxPageSize), Math.Max(1, pageNumber));
   }

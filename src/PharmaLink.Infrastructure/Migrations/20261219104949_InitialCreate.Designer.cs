@@ -12,8 +12,8 @@ using PharmaLink.Infrastructure.Persistence;
 namespace PharmaLink.Infrastructure.Migrations
 {
     [DbContext(typeof(PharmaLinkDb))]
-    [Migration("20261214235114_FixedIsActiveEnum")]
-    partial class FixedIsActiveEnum
+    [Migration("20261219104949_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -100,11 +100,13 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.Property<string>("CompanyName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("GenericName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -129,7 +131,8 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.HasIndex("GenericName");
 
                     b.HasIndex("TradeName")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Drugs");
                 });
@@ -246,11 +249,11 @@ namespace PharmaLink.Infrastructure.Migrations
 
                     b.Property<string>("FullName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
-                    b.Property<string>("IsActive")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(1)");
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -280,13 +283,13 @@ namespace PharmaLink.Infrastructure.Migrations
                     b.HasOne("PharmaLink.Domain.Entities.Branch", "Branch")
                         .WithMany("Batches")
                         .HasForeignKey("BranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PharmaLink.Domain.Entities.Drug", "Drug")
                         .WithMany("Batches")
                         .HasForeignKey("DrugId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Branch");

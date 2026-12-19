@@ -18,5 +18,7 @@ public class DrugConfiguration : IEntityTypeConfiguration<Drug>
     builder.Property(d => d.Price).HasPrecision(18, 2);
 
     builder.Property(d => d.TradeName).HasMaxLength(250);
+    builder.Property(d => d.GenericName).HasMaxLength(250);
+    builder.Property(d => d.CompanyName).HasMaxLength(250);
   }
 }

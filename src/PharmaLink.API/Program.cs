@@ -1,6 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PharmaLink.API.Exceptions;
@@ -50,6 +50,16 @@ builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.Services.AddRateLimiter(o =>
+{
+  o.AddFixedWindowLimiter("auth", options =>
+  {
+    options.Window = TimeSpan.FromMinutes(1);
+    options.PermitLimit = 5;
+    options.QueueLimit = 0;
+  });
+});
+
 builder.Services.AddAuthentication(o =>
 {
   o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -71,17 +81,17 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-await using (var scope = app.Services.CreateAsyncScope())
-{
-  var dbContext = scope.ServiceProvider.GetRequiredService<PharmaLinkDb>();
-  var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-  await DatabaseSeeder.SeedAsync(dbContext, passwordHasher, builder.Configuration);
-}
-
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
+  await using (var scope = app.Services.CreateAsyncScope())
+  {
+    var dbContext = scope.ServiceProvider.GetRequiredService<PharmaLinkDb>();
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+    await DatabaseSeeder.SeedAsync(dbContext, passwordHasher, builder.Configuration);
+  }
+
   app.UseSwagger();
   app.UseSwaggerUI(o =>
   {
@@ -89,6 +99,7 @@ if (app.Environment.IsDevelopment())
   });
 }
 
+app.UseRateLimiter();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
