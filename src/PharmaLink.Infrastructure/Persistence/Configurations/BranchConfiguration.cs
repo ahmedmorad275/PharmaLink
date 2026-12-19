@@ -7,12 +7,12 @@ namespace PharmaLink.Infrastructure.Persistence.Configurations;
 
 public class BranchConfiguration : IEntityTypeConfiguration<Branch>
 {
-    public void Configure(EntityTypeBuilder<Branch> builder)
-    {
-        builder.HasIndex(b => b.Name).IsUnique();
+  public void Configure(EntityTypeBuilder<Branch> builder)
+  {
+    builder.HasIndex(b => b.Name).IsUnique();
 
-        builder.Property(b => b.Name).HasMaxLength(250);
+    builder.Property(b => b.Name).HasMaxLength(250);
 
-        builder.HasQueryFilter(b => b.IsActive);
-    }
+    builder.HasQueryFilter(b => b.IsActive);
+  }
 }

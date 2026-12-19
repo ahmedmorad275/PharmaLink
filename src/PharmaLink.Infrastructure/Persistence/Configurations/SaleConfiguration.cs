@@ -7,12 +7,12 @@ namespace PharmaLink.Infrastructure.Persistence.Configurations;
 
 public class SaleConfiguration : IEntityTypeConfiguration<Sale>
 {
-    public void Configure(EntityTypeBuilder<Sale> builder)
-    {
-        builder.Property(s => s.Total).HasPrecision(18, 2);
+  public void Configure(EntityTypeBuilder<Sale> builder)
+  {
+    builder.Property(s => s.Total).HasPrecision(18, 2);
 
-        builder.HasOne(s => s.Pharmacist).WithMany().HasForeignKey(s => s.PharmacistId).OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne(s => s.Pharmacist).WithMany().HasForeignKey(s => s.PharmacistId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(s => s.Branch).WithMany().HasForeignKey(s => s.BranchId).OnDelete(DeleteBehavior.Restrict);
-    }
+    builder.HasOne(s => s.Branch).WithMany().HasForeignKey(s => s.BranchId).OnDelete(DeleteBehavior.Restrict);
+  }
 }

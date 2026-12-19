@@ -24,13 +24,13 @@ public class AuthService : IAuthService
   public async Task<AuthResponse> LoginAsync(LoginDto dto, CancellationToken ct = default)
   {
     var user = await _UserRepository.GetByUserNameAsync(dto.UserName, ct) ??
-        throw new UnAuthorizedException("Invalid UserName or Password");
+        throw new UnauthorizedException("Invalid UserName or Password");
 
     var valid = _hasher.Verify(dto.Password, user.PasswordHash);
 
-    if (!valid) throw new UnAuthorizedException("Invalid UserName or Password");
+    if (!valid) throw new UnauthorizedException("Invalid UserName or Password");
 
-    if (!user.IsActive) throw new ForbiddenException("Accound is deleted or deactivated");
+    if (!user.IsActive) throw new ForbiddenException("Account is deleted or deactivated");
 
     var (token, expiry) = _jwtTokenGenerator.GenerateToken(user);
 

@@ -38,49 +38,38 @@ public class DrugRepository : IDrugRepository
 
   public async Task<bool> CheckNameExistAsync(string name, Guid? id, CancellationToken ct = default)
   {
-    var query = _db.Drugs.Where(d => d.TradeName.ToLower() == name.ToLower());
+    var term = name.Trim();
 
-    if (id.HasValue)
-      query = query.Where(d => d.Id != id.Value);
-
-    return await query.AnyAsync(ct);
+    return await _db.Drugs.AnyAsync(d => d.TradeName == term && (!id.HasValue || d.Id != id.Value), ct);
   }
 
   public async Task<List<Batch>> GetInStockBatchesAsync(Guid id, CancellationToken ct = default)
   {
     var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-    return await _db.Batches.AsNoTracking()
+    return await _db.Batches.IgnoreQueryFilters()
+                            .AsNoTracking()
                             .Include(b => b.Branch)
                             .Where(b => b.DrugId == id && b.Quantity > 0 && b.ExpiryDate >= today)
                             .OrderBy(b => b.ExpiryDate)
                             .ToListAsync(ct);
   }
 
-  public async Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir = "desc", CancellationToken ct = default)
+  public async Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir = "desc", bool? requirePrescription = null, CancellationToken ct = default)
   {
-    var query = PagedQuery(search, generic, sortBy, sortDir);
+    var query = PagedQuery(search, generic, sortBy, sortDir, requirePrescription);
 
     return (await query.CountAsync(ct), await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct));
   }
 
-  public async Task<(int count, List<Drug> drugs)> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir, CancellationToken ct = default)
-  {
-    var query = PagedQuery(search, generic, sortBy, sortDir);
-
-    query = query.Where(d => !d.RequiresPrescription);
-
-    return (await query.CountAsync(ct), await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct));
-  }
-
-  private IQueryable<Drug> PagedQuery(string? search, string? generic, string? sortBy, string sortDir)
+  private IQueryable<Drug> PagedQuery(string? search, string? generic, string? sortBy, string sortDir, bool? requirePrescription = null)
   {
     var query = _db.Drugs.AsNoTracking();
 
     if (!string.IsNullOrWhiteSpace(search))
     {
       var term = search.Trim();
-      query = _db.Drugs.Where(d => d.TradeName.StartsWith(term)
+      query = query.Where(d => d.TradeName.StartsWith(term)
                                 || d.GenericName.StartsWith(term)
                                 || d.CompanyName.StartsWith(term));
     }
@@ -88,8 +77,11 @@ public class DrugRepository : IDrugRepository
     if (!string.IsNullOrWhiteSpace(generic))
     {
       var term = generic.Trim();
-      query = query.Where(d => d.GenericName.StartsWith(generic));
+      query = query.Where(d => d.GenericName.StartsWith(term));
     }
+
+    if (requirePrescription.HasValue)
+      query = query.Where(d => d.RequiresPrescription == requirePrescription.Value);
 
     query = sortBy switch
     {

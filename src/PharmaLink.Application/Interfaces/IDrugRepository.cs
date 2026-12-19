@@ -11,6 +11,5 @@ public interface IDrugRepository
   Task<Drug?> GetDrugByIdAsync(Guid id, CancellationToken ct = default);
   Task<bool> CheckNameExistAsync(string name, Guid? id, CancellationToken ct = default);
   Task<List<Batch>> GetInStockBatchesAsync(Guid id, CancellationToken ct = default);
-  Task<(int count, List<Drug> drugs)> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir = "desc", CancellationToken ct = default);
-  Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir, CancellationToken ct = default);
+  Task<(int count, List<Drug> drugs)> GetPagedAsync(int pageSize, int pageNumber, string? search, string? generic, string? sortBy, string sortDir, bool? requirePrescription, CancellationToken ct = default);
 }

@@ -83,30 +83,13 @@ public class DrugService : IDrugService
     return ToDrugResponse(drug);
   }
 
-  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(string? search, string? generic, int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
+  public async Task<PagedResult<DrugResponseDto>> GetAllDrugsAsync(string? search, string? generic, int pageSize, int pageNumber, string sortBy, string sortDir, bool? requirePrescription = null, CancellationToken ct = default)
   {
     (pageSize, pageNumber) = NormalizePaging(pageSize, pageNumber);
 
     (sortBy, sortDir) = NormalizeSort(sortBy, sortDir);
 
-    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, search, generic, sortBy, sortDir, ct);
-
-    return new PagedResult<DrugResponseDto>()
-    {
-      Data = [.. drugs.Select(ToDrugResponse)],
-      PageNumber = pageNumber,
-      PageSize = pageSize,
-      TotalCount = count
-    };
-  }
-
-  public async Task<PagedResult<DrugResponseDto>> GetNonPrescriptionDrugsAsync(int pageSize, int pageNumber, string sortBy, string sortDir, CancellationToken ct = default)
-  {
-    (pageSize, pageNumber) = NormalizePaging(pageSize, pageNumber);
-
-    (sortBy, sortDir) = NormalizeSort(sortBy, sortDir);
-
-    var (count, drugs) = await _drugRepository.GetNonPrescriptionDrugsAsync(pageSize, pageNumber, null, null, sortBy, sortDir, ct);
+    var (count, drugs) = await _drugRepository.GetPagedAsync(pageSize, pageNumber, search, generic, sortBy, sortDir, requirePrescription, ct);
 
     return new PagedResult<DrugResponseDto>()
     {
@@ -125,7 +108,10 @@ public class DrugService : IDrugService
 
   private static (int pageSize, int pageNumber) NormalizePaging(int pageSize, int pageNumber)
   {
-    return (Math.Clamp(pageSize, 10, MaxPageSize), Math.Max(1, pageNumber));
+    if ((long)(pageNumber - 1) * pageSize > int.MaxValue)
+      throw new BadRequestException("Page number is too large.");
+
+    return (Math.Clamp(pageSize, 1, MaxPageSize), Math.Max(1, pageNumber));
   }
 
   private static (string sortBy, string sortDir) NormalizeSort(string? sortBy, string? sortDir)

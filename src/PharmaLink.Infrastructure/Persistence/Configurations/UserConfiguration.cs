@@ -4,7 +4,7 @@ using PharmaLink.Domain.Entities;
 
 namespace PharmaLink.Infrastructure.Persistence.Configurations;
 
-public class UserCofiguration : IEntityTypeConfiguration<User>
+public class UserConfiguration : IEntityTypeConfiguration<User>
 {
   public void Configure(EntityTypeBuilder<User> builder)
   {
