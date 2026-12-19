@@ -52,6 +52,13 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddRateLimiter(o =>
 {
+  o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+  o.OnRejected = (ctx, ct) =>
+  {
+    ctx.HttpContext.Response.Headers.RetryAfter = "10";
+    return ValueTask.CompletedTask;
+  };
+
   o.AddFixedWindowLimiter("auth", options =>
   {
     options.Window = TimeSpan.FromMinutes(1);
